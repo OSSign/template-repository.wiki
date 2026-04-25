@@ -186,7 +186,7 @@ You can fork this repository and test all changes locally. For this, you can use
 
 The certificate displayed below is only an example certificate, and holds no trust
 
-```
+```json
 {
     "tokenType": "certificate",
     "certificate": {
