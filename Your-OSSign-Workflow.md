@@ -42,7 +42,7 @@ These inputs can be made from your end when starting the workflow. Currently, th
 ***What do I need to do?***
 You can leave this section unchanged.
 
-```
+```yaml
 name: Build and Sign
 
 on:
@@ -65,7 +65,7 @@ This is just the repository name and path, these should already be set to your r
 ***What do I need to do?***
 Ensure the values are correct for your project
 
-```
+```yaml
 env:
   SOURCE_REPOSITORY: 'xyz/xyz'
   SOURCE_REPOSITORY_NAME: 'this-project'
@@ -119,7 +119,7 @@ This is the step where the signing happens. This step requires manual approval, 
 
 See the comments below for more information. This step should not run any custom code, third-party actions, or scripts from your repository.
 
-```
+```yaml
 sign:
     # This environment contains the signing secret, so this needs to stay in place
     environment: OSSign
