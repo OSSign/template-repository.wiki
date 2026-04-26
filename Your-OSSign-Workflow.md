@@ -205,3 +205,87 @@ When you are done, open a pull request to the ossign repository with your change
 The goal here is to have a working signature workflow that follows the specifications above. We will go through it, approve and then build the first signed release and send you your production credentials.
 
 Questions? Feel free to reach out via your application ticket
+
+## The trigger workflow
+The trigger workflow is optional, and submits a build/signing request to OSSign for your binaries. This request will then be reviewed, approved, signed, and the signed binaries will be published for you to fetch them.
+
+The trigger workflow will be set up on your end, and consists of three main steps. When approved, you will receive production credentials for the signing workflow.
+
+1. Trigger/Dispatch
+2. Wait for completion
+3. Fetch the binaries
+
+You can find a complete example workflow in this repository [github.com/ossign/example-workflow](https://github.com/ossign/example-workflow)
+
+### 1. Trigger/dispatch
+This step triggers the signing workflow on our end, which will automatically build the binary to start with, and then wait for approval to run the signature step.
+
+You will find more information about the last option (```dispatch_only```) in the next section.
+
+This workflow uses our dispatch action with the following options:
+
+```yaml
+# Dispatch a request to the OSSign repo for starting the signature workflow
+- name: Dispatch to OSSign
+  id: dispatch
+  uses: ossign/actions/workflow/dispatch@main
+  with:
+
+  # You receive the username and token from OSSign after your application has been approved
+  # Keep this token secret
+  username: ${{ secrets.OSSIGN_USER }}
+  token: ${{ secrets.OSSIGN_TOKEN }}
+
+  # If you want to keep the workflow running until you have the signed file, you can change this to false
+  # Bear in mind that it might sometimes take a while before the dispatch is approved, and this will keep the workflow running and billing if you are using a non-free runner
+  dispatch_only: true
+```
+
+And that's it, once completed you will then have successfully dispatched the signing workflow. The output from the steps contains a run_id which can be used to track the progress of the signing.
+
+### 2. Waiting
+There are three options for the waiting period:
+
+#### 2.1 ```dispatch_only: false``` means that the workflow will keep running and waiting for the signature to be approved and completed. Since this step may take some time this is usually not recommended, if you want an automatic approcah you sould choose option 2 or 3.
+
+#### 2.2 ```dispatch_only: true``` + waiting loop. This loop requires some more configuration, you can find the entire set of instructions here: [https://github.com/OSSign/example-workflow/blob/ossign/README.md](https://github.com/OSSign/example-workflow/blob/ossign/README.md). This step runs a collection workflow on an interval to check if the signing has completed, if not it will re-start after a period of time. When the signing is done, you can then fetch the files automatically.
+
+#### 2.3 ```dispatch_only: true```+ manual retrieval. With this version you can start the workflow with the above dispatch action, and then wait for the workflow to finish. When finished, you can fetch the binaries via a workflow_dispatch-activated action on your end, or manually from our releases.
+
+
+### 3. Fetching the signed files
+When using the automatic retrieval, you can use the single_check parameter of the dispatch action to check if the workflow has finished. For this, you need the workflow ID that was output from the previous step along with your credentials. With option 1 on the waiting (```dispatch_only: false```), this happens in the same step as the initial dispatch step.
+
+```yaml
+- name: Check if signing is finished
+  id: check
+  uses: ossign/actions/workflow/dispatch@main
+  with:
+    username: ${{ secrets.OSSIGN_USER }}
+    token: ${{ secrets.OSSIGN_TOKEN }}
+    
+    # This is the output of the dispatch_only action that started the workflow
+    single_check: ${{ steps.dispatch.outputs.workflow_id }}
+```
+
+When finished, this YAML will return a json object containing the signed files that were published to the signing repository in the ```steps.check.outputs.signed_artifacts``` variable
+
+This is an example of the returned JSON object:
+```json
+[
+        {
+            "id": 123456789,
+            "name": "signed-file-1.exe",
+            "url": "https://api.github.com/repos/abc/def/releases/assets/123456789",
+            "browser_download_url": "https://github.com/abc/def/releases/download/17502283799/signed-file-1.exe"
+        },
+        {
+            "id": 987654321,
+            "name": "signed-installer-1.msi",
+            "url": "https://api.github.com/repos/abc/def/releases/assets/987654321",
+            "browser_download_url": "https://github.com/abc/def/releases/download/17502283799/signed-installer-1.msi"
+        }
+]
+```
+
+You can then use this object to fetch the signed files and publish them to your releases.
