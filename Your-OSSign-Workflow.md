@@ -246,11 +246,14 @@ And that's it, once completed you will then have successfully dispatched the sig
 ### 2. Waiting
 There are three options for the waiting period:
 
-#### 2.1 ```dispatch_only: false``` means that the workflow will keep running and waiting for the signature to be approved and completed. Since this step may take some time this is usually not recommended, if you want an automatic approcah you sould choose option 2 or 3.
+#### 2.1 ```dispatch_only: false``` 
+This means that the workflow will keep running and waiting for the signature to be approved and completed. Since this step may take some time this is usually not recommended, if you want an automatic approcah you sould choose option 2 or 3.
 
-#### 2.2 ```dispatch_only: true``` + waiting loop. This loop requires some more configuration, you can find the entire set of instructions here: [https://github.com/OSSign/example-workflow/blob/ossign/README.md](https://github.com/OSSign/example-workflow/blob/ossign/README.md). This step runs a collection workflow on an interval to check if the signing has completed, if not it will re-start after a period of time. When the signing is done, you can then fetch the files automatically.
+#### 2.2 ```dispatch_only: true``` + waiting loop. 
+This loop requires some more configuration, you can find the entire set of instructions here: [https://github.com/OSSign/example-workflow/blob/ossign/README.md](https://github.com/OSSign/example-workflow/blob/ossign/README.md). This step runs a collection workflow on an interval to check if the signing has completed, if not it will re-start after a period of time. When the signing is done, you can then fetch the files automatically.
 
-#### 2.3 ```dispatch_only: true```+ manual retrieval. With this version you can start the workflow with the above dispatch action, and then wait for the workflow to finish. When finished, you can fetch the binaries via a workflow_dispatch-activated action on your end, or manually from our releases.
+#### 2.3 ```dispatch_only: true```+ manual retrieval. 
+With this version you can start the workflow with the above dispatch action, and then wait for the workflow to finish. When finished, you can fetch the binaries via a workflow_dispatch-activated action on your end, or manually from our releases.
 
 
 ### 3. Fetching the signed files
