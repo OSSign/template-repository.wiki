@@ -1,3 +1,11 @@
+
+# **This documentation is preserved for legacy purposes, you can now find our full docs here:**
+
+# **[docs.ossign.org](https://docs.ossign.org)**
+
+
+***
+
 # Welcome
 
 So, you've put in an application to OSSign, it's passed the review, and now it's time to set up a signing workflow.
